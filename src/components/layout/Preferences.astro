@@ -1,0 +1,96 @@
+---
+import { SlidersHorizontal, Sun, Moon } from '@lucide/astro';
+import it from 'flag-icons/flags/4x3/it.svg?url';
+import gb from 'flag-icons/flags/4x3/gb.svg?url';
+import { copy, url, type Locale } from '../../i18n/utils';
+interface Props {
+  locale: Locale;
+  path: string;
+}
+const { locale, path } = Astro.props;
+const t = copy[locale];
+const next = locale === 'it' ? 'en' : 'it';
+---
+
+<details class="panel options">
+  <summary class="icon" aria-label={t.options}>
+    <SlidersHorizontal size={20} />
+  </summary>
+  <div class="popover right-0 grid gap-2">
+    <button
+      class="switch"
+      type="button"
+      role="switch"
+      aria-label={t.dark}
+      aria-checked="false"
+      data-theme-toggle
+    >
+      <span class="thumb" aria-hidden="true"></span>
+      <span>
+        <Sun size={20} />
+      </span>
+      <span>
+        <Moon size={20} />
+      </span>
+    </button>
+    <a class="switch" href={url(next, path)} hreflang={next} data-locale={next} aria-label={t.language}>
+      <span class="thumb" aria-hidden="true"></span>
+      <span>
+        <img src={it} alt="" width="24" height="18" />
+      </span>
+      <span>
+        <img src={gb} alt="" width="24" height="18" />
+      </span>
+    </a>
+  </div>
+</details>
+<style>
+  :global(body.waiting) .options > summary::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(100% + 4px);
+    top: calc(50% - 7px);
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--line);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .switch {
+    position: relative;
+    display: flex;
+    background: var(--wash);
+    border-radius: 999px;
+  }
+  span:not(.thumb) {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 44px;
+    position: relative;
+  }
+  img {
+    border-radius: 3px;
+  }
+  .thumb {
+    position: absolute;
+    inset: 0 50% 0 0;
+    border: 1px solid var(--ink);
+    border-radius: inherit;
+    background: var(--bg);
+    transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  [aria-checked='true'] .thumb,
+  [data-locale='it']:not([data-switching]) .thumb,
+  [data-locale='en'][data-switching] .thumb {
+    transform: translateX(100%);
+  }
+</style>

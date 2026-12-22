@@ -1,0 +1,28 @@
+---
+import { copy, type Locale } from '../../i18n/utils';
+import ProjectSignature from './ProjectSignature.astro';
+
+interface Props {
+  locale: Locale;
+  date: string;
+  monthOnly?: boolean;
+}
+
+const { locale, date, monthOnly = false } = Astro.props;
+const formatted = new Intl.DateTimeFormat(locale, {
+  day: monthOnly ? undefined : 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(date));
+---
+
+<p class="text-center text-sm text-muted">
+  <span class="mx-auto block w-fit">
+    <ProjectSignature />
+    {monthOnly ? copy[locale].updated : copy[locale].updatedOn}
+  </span>
+  <time class="mt-1 block text-lg font-[550] text-ink" datetime={monthOnly ? date.slice(0, 7) : date}>
+    {formatted[0].toUpperCase() + formatted.slice(1)}
+  </time>
+</p>

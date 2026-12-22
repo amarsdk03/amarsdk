@@ -1,0 +1,185 @@
+---
+import { Menu, X } from '@lucide/astro';
+import { copy, url, type Locale } from '../../i18n/utils';
+import { siteName } from '../../lib/site';
+import Preferences from './Preferences.astro';
+import Logo from '../ui/Logo.astro';
+interface Props {
+  locale: Locale;
+  path: string;
+}
+const { locale, path } = Astro.props;
+const t = copy[locale];
+const links = [
+  ['/projects', t.projects],
+  ['/about-me', t.about],
+  ['/contact-me', t.contact],
+];
+---
+
+<header class="site-header">
+  <nav class="wrap grid grid-cols-[1fr_auto_1fr] items-center">
+    <div class="hidden md:flex items-center gap-8">
+      {links.slice(0, 2).map(([href, label]) => (
+        <a
+          class="nav-link"
+          href={url(locale, href)}
+          aria-current={path.startsWith(href) ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+    </div>
+    <details class="panel mobile-menu md:hidden">
+      <summary class="icon">
+        <span class="open-label"><Menu aria-hidden="true" /><span class="sr-only">{t.menu}</span></span>
+        <span class="close-label"><X aria-hidden="true" /><span class="sr-only">{t.close}</span></span>
+      </summary>
+      <div class="menu-layer">
+        <div class="menu-sheet">
+          {links.map(([href, label]) => (
+            <a class="nav-link" href={url(locale, href)} aria-current={path.startsWith(href) ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </details>
+    <a class="brand" href={url(locale)} aria-label={`${siteName} — ${t.home}`}>
+      <Logo />
+    </a>
+    <div class="flex items-center justify-self-end gap-6">
+      <a
+        class="nav-link hidden md:inline-flex"
+        aria-current={path === '/contact-me' ? 'page' : undefined}
+        href={url(locale, '/contact-me')}
+      >
+        {t.contact}
+      </a>
+      <Preferences {locale} {path} />
+    </div>
+  </nav>
+</header>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+    if (!menu) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const desktop = matchMedia('(min-width: 768px)');
+    const background = document.querySelectorAll<HTMLElement>('main, footer');
+    const syncMenu = () => {
+      if (desktop.matches) menu.open = false;
+      background.forEach((element) => { element.inert = menu.open; });
+    };
+    syncMenu();
+    menu.addEventListener('toggle', syncMenu, { signal });
+    desktop.addEventListener('change', syncMenu, { signal });
+    menu.querySelector('.menu-layer')!.addEventListener('click', (event) => {
+      if (event.target !== event.currentTarget) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus({ preventScroll: true });
+    }, { signal });
+    document.addEventListener('astro:before-swap', () => {
+      controller.abort();
+      menu.open = false;
+      syncMenu();
+    }, { once: true });
+  });
+</script>
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--header-layer);
+    background: var(--bg);
+  }
+  nav {
+    height: var(--nav);
+    padding-top: env(safe-area-inset-top);
+    font-size: clamp(1rem, 1.15vw, 1.25rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  .mobile-menu:not([open]) .close-label,
+  .mobile-menu[open] .open-label {
+    display: none;
+  }
+  @media (width < 768px) {
+    :global(html:has(.mobile-menu[open])) {
+      overflow: hidden;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .mobile-menu::details-content {
+        transition: content-visibility 180ms allow-discrete;
+      }
+    }
+    .mobile-menu:not([open]) .menu-layer {
+      pointer-events: none;
+    }
+    .menu-layer {
+      position: fixed;
+      inset: var(--nav) 0 0;
+      overflow: clip;
+      background: rgb(0 0 0 / 0.06);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      transition: opacity 180ms ease-out;
+    }
+    .menu-sheet {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      padding: 14px var(--gutter) 26px;
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      font: 600 clamp(26px, 6vw, 32px)/1.2 Manrope, sans-serif;
+      letter-spacing: -0.045em;
+      transform: translateY(-100%);
+      transition: transform 180ms ease-in;
+    }
+    .mobile-menu[open] .menu-layer {
+      opacity: 1;
+    }
+    .mobile-menu[open] .menu-sheet {
+      transform: translateY(0);
+      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @starting-style {
+      .mobile-menu[open] .menu-layer { opacity: 0; }
+      .mobile-menu[open] .menu-sheet { transform: translateY(-100%); }
+    }
+  }
+  .brand {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+  }
+  .brand > :global(svg),
+  .brand > :global(.logo-intro) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  .brand > :global(.logo-intro) {
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .nav-link {
+    min-height: 44px;
+    align-content: center;
+    align-items: center;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.32em;
+  }
+</style>

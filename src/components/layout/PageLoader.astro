@@ -1,0 +1,88 @@
+---
+import Logo from '../ui/Logo.astro';
+
+interface Props {
+  label: string;
+}
+---
+
+<div id="loader" hidden role="status" aria-label={Astro.props.label}>
+  <div class="spinner">
+    <div class="mark"><Logo /></div>
+  </div>
+</div>
+<script is:inline>
+  (() => {
+    const box = document.getElementById('loader');
+    box.dataset.ready = 'false';
+    const delay = setTimeout(() => (box.hidden = false), Math.max(0, 250 - performance.now()));
+    function done() {
+      clearTimeout(delay);
+      box.hidden = true;
+      box.dataset.ready = 'true';
+      box.dispatchEvent(new Event('loader-ready'));
+    }
+    const deadline = setTimeout(done, 4000);
+    const ready = () => {
+      document.fonts.ready.then(done, done).finally(() => clearTimeout(deadline));
+    };
+    if (document.readyState === 'loading')
+      document.addEventListener('readystatechange', ready, { once: true });
+    else ready();
+  })();
+</script>
+<script>
+  let clearWaiting: (() => void) | undefined;
+  document.addEventListener('astro:before-preparation', (event) => {
+    clearWaiting?.();
+    const body = document.body;
+    const timer = window.setTimeout(() => body.classList.add('waiting'), 250);
+    const stop = () => {
+      if (clearWaiting !== stop) return;
+      clearTimeout(timer);
+      body.classList.remove('waiting');
+      event.signal.removeEventListener('abort', stop);
+      clearWaiting = undefined;
+    };
+    clearWaiting = stop;
+    event.signal.addEventListener('abort', stop, { once: true });
+  });
+  document.addEventListener('astro:after-preparation', () => clearWaiting?.());
+</script>
+<style>
+  #loader:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-content: center;
+    background: var(--bg);
+    pointer-events: none;
+  }
+  .spinner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(80px, 10vw, 112px);
+    aspect-ratio: 1;
+    color: var(--ink);
+  }
+  .spinner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 5px solid transparent;
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .mark {
+    width: 55%;
+    aspect-ratio: 1;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

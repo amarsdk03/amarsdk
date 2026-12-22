@@ -1,0 +1,258 @@
+---
+import { ArrowUpRight, Asterisk } from '@lucide/astro';
+import { copy, type Locale } from '../i18n/utils';
+import { skillGroups, socials, updatedAt } from '../lib/profile';
+import Layout from '../layouts/Layout.astro';
+import ProjectUpdated from './projects/ProjectUpdated.astro';
+import SkillList from './ui/SkillList.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const profile = t.profile;
+const career = [
+  { title: profile.experience, entries: profile.projects },
+  { title: profile.education, entries: profile.studies },
+];
+---
+
+<Layout {locale} title={t.about} description={t.seo.about}>
+  <article class="wrap">
+    <header class="section spread">
+      <p class="label font-heading"><Asterisk size={28} aria-hidden="true" />{t.about}</p>
+      <div>
+        <h1>Amar <span class="surname">Sidkir<svg viewBox="0 0 304 31" aria-hidden="true">
+          <path class="stroke-top" pathLength="1" d="M4 23 Q107 1 270 6 C291.09 6.57 299.51 7.79 299.52 8.92" />
+          <path class="stroke-bottom" pathLength="1" d="M299.52 8.92 C299.52 9.77 294.74 10.57 287 11 Q205 14 116 27" />
+        </svg></span></h1>
+        <p class="lead">{profile.lead}<strong>{profile.disciplines}</strong></p>
+        <p class="muted mt-5 max-w-[50ch] text-pretty">{profile.story}</p>
+      </div>
+    </header>
+
+    <section class="section spread">
+      <h2 class="label"><Asterisk size={28} aria-hidden="true" />{profile.career}</h2>
+      <div class="grid gap-12 md:gap-16">
+        {career.map(({ title, entries }) => entries.length > 0 && (
+          <div>
+            <h3 class="group-title">{title}</h3>
+            <ul>
+              {entries.map(({ period, role, organization }) => (
+                <li class="position">
+                  <span class="period text-sm text-muted">{period}</span>
+                  <div class="role">
+                    <p class="subject">{role}</p>
+                    <p class="mt-1 text-muted">{organization}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section spread">
+      <h2 class="label"><Asterisk size={28} aria-hidden="true" />{t.skills}</h2>
+      <div>
+        {skillGroups(locale).map(({ title, skills }) => (
+          <div class="tools">
+            <h3 class="subject">{title}</h3>
+            <SkillList {locale} {skills} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section spread social">
+      <h2 class="label"><Asterisk size={28} aria-hidden="true" />{profile.social}</h2>
+      <ul>
+        {socials.map(({ name, href }) => (
+          <li>
+            {href ? (
+              <a class="network" href={href} target="_blank" rel="noopener noreferrer">
+                {name}<ArrowUpRight aria-hidden="true" />
+              </a>
+            ) : (
+              <span class="network">{name}<ArrowUpRight aria-hidden="true" /></span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="mt-32">
+      <ProjectUpdated {locale} date={updatedAt} />
+    </div>
+  </article>
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const underline = document.querySelector<SVGSVGElement>('.surname svg');
+    if (!underline || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const loader = document.querySelector<HTMLElement>('#loader');
+    const controller = new AbortController();
+    const start = () => underline.classList.add('drawing');
+    if (loader?.dataset.ready === 'false') {
+      loader.addEventListener('loader-ready', start, { once: true, signal: controller.signal });
+    } else {
+      start();
+    }
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+  });
+</script>
+<style>
+  article {
+    padding-bottom: var(--space);
+  }
+  .spread {
+    display: grid;
+    align-items: start;
+    gap: 2rem;
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 14.8vw, 9.5rem);
+    letter-spacing: -0.07em;
+    word-spacing: 0.045em;
+    line-height: 1;
+    margin-left: -0.04em;
+  }
+  .surname {
+    position: relative;
+    display: inline-block;
+  }
+  .surname svg {
+    position: absolute;
+    top: 96%;
+    left: -2%;
+    width: 108%;
+    fill: none;
+    stroke: #ed1717;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  :global([data-theme='dark']) .surname svg {
+    stroke: #ff4747;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .surname .drawing path {
+      stroke-dasharray: 1 2;
+      animation: draw-underline 300ms cubic-bezier(0.2, 0.65, 0.35, 1) 200ms both;
+    }
+    .surname .drawing .stroke-bottom {
+      animation-duration: 200ms;
+      animation-delay: 500ms;
+    }
+    @keyframes draw-underline {
+      from { stroke-dashoffset: 1.01; }
+      to { stroke-dashoffset: 0; }
+    }
+  }
+  .lead {
+    margin-top: clamp(40px, 4vw, 72px);
+    max-width: 29ch;
+    font-size: clamp(1.7rem, 2.85vw, 3.25rem);
+    line-height: 1.14;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+    color: var(--muted);
+  }
+  .lead strong {
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .group-title {
+    margin-bottom: 12px;
+    font-size: clamp(1.75rem, 2.6vw, 3rem);
+    font-weight: 550;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+  }
+  .position {
+    display: grid;
+    gap: 8px;
+    padding-block: 22px;
+  }
+  .position:last-child {
+    padding-bottom: 0;
+  }
+  li + li,
+  .tools + .tools {
+    border-top: 1px solid var(--line);
+  }
+  .role {
+    transition: transform var(--fast) ease-out;
+  }
+  .subject {
+    font-size: clamp(1.25rem, 1.7vw, 2rem);
+    font-weight: 510;
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 28px;
+    padding-block: 32px;
+  }
+  .tools:first-child { padding-top: 0; }
+  .tools:last-child { padding-bottom: 0; }
+  .social {
+    padding-bottom: 0;
+  }
+  .network {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(2.25rem, 4vw, 4.5rem);
+    line-height: 1.15;
+    font-weight: 510;
+    letter-spacing: -0.055em;
+    padding-block: 0.4em;
+  }
+  li:first-child .network { padding-top: 0; }
+  li:last-child .network { padding-bottom: 0; }
+  .network :global(svg) {
+    width: 0.8em;
+    height: 0.8em;
+    stroke-width: 1.6;
+    transition: transform var(--fast) ease-out;
+  }
+  span.network :global(svg) {
+    color: var(--muted);
+  }
+  a.network:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.045em;
+    text-underline-offset: 0.12em;
+  }
+  a.network:is(:hover, :focus-visible) :global(svg) {
+    transform: translate(3px, -3px);
+  }
+  @media (hover: hover) {
+    .position:hover .role { transform: translateX(5px); }
+  }
+  @media (min-width: 48rem) {
+    .spread { grid-template-columns: 1fr minmax(0, 2fr); }
+    h1 { font-size: min(8vw, 9.5rem); }
+    .position { grid-template-columns: 32% 1fr; gap: 1rem; }
+    .period { padding-top: 0.25em; }
+  }
+  @media (width < 48rem) {
+    .tools { flex-direction: column; align-items: start; }
+  }
+</style>

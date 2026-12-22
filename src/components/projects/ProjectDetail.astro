@@ -1,0 +1,72 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectInfo from './ProjectInfo.astro';
+import MediaLightbox from './MediaLightbox.astro';
+import { copy, type Locale } from '../../i18n/utils';
+import type { Project } from '../../lib/media';
+import Cover from './Cover.astro';
+import MediaGrid from './MediaGrid.astro';
+import ProjectUpdated from './ProjectUpdated.astro';
+interface Props {
+  locale: Locale;
+  project: Project;
+}
+const {
+  locale,
+  project,
+} = Astro.props;
+const { data, standalone } = project;
+const t = copy[locale];
+const description = data.seoDescription?.[locale] ?? data.description[locale].split('\n')[0];
+const sections = standalone ? data.sections.slice(1) : data.sections;
+const hasInfo = data.skills.length > 0 || data.references.length > 0;
+---
+
+<Layout {locale} title={data.title[locale]} {description} {project}>
+  <div class="wrap">
+    <article data-gallery={data.sections.length > 0 || undefined}>
+      <header>
+        <h1 class="display">{data.title[locale]}</h1>
+        <p class="mt-4 text-muted text-sm md:text-base">{data.period?.[locale] ?? t.unknownPeriod}</p>
+      </header>
+      {standalone
+        ? <MediaGrid sections={data.sections.slice(0, 1)} hero {locale} />
+        : <Cover cover={data.cover} sizes="min(92vw, 1200px)" priority />}
+      <p class="description">{data.description[locale]}</p>
+      {hasInfo && <ProjectInfo {locale} skills={data.skills} references={data.references} />}
+      {sections.length > 0 && (
+        <div class:list={{ 'after-info': hasInfo }}>
+          <MediaGrid {sections} {locale} />
+        </div>
+      )}
+      {data.sections.length > 0 && <MediaLightbox {locale} />}
+      <div class="mt-32">
+        <ProjectUpdated {locale} date={data.updatedAt} />
+      </div>
+    </article>
+  </div>
+</Layout>
+<style>
+  article {
+    max-width: 1200px;
+    margin: auto;
+    text-align: center;
+    padding-bottom: var(--space);
+  }
+  header {
+    padding-block: clamp(36px, 5vw, 88px) clamp(32px, 4vw, 64px);
+  }
+  h1 {
+    font-size: clamp(44px, 7vw, 96px);
+    overflow-wrap: anywhere;
+  }
+  .after-info { margin-top: var(--space); }
+  .description {
+    max-width: 720px;
+    margin: clamp(32px, 4vw, 64px) auto var(--space);
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.55;
+    text-wrap: pretty;
+    white-space: pre-line;
+  }
+</style>

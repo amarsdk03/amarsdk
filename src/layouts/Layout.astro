@@ -1,23 +1,98 @@
+---
+import { ClientRouter, fade } from 'astro:transitions';
+import headingFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import Navbar from '../components/layout/Navbar.astro';
+import Footer from '../components/layout/Footer.astro';
+import PageLoader from '../components/layout/PageLoader.astro';
+import BottomReveal from '../components/layout/BottomReveal.astro';
+import Metadata from '../components/layout/Metadata.astro';
+import { copy, pagePath, type Locale } from '../i18n/utils';
+import type { Project } from '../lib/media';
+import { siteName } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  project?: Project;
+  missing?: boolean;
+  showFooterCta?: boolean;
+}
+const { locale, showFooterCta = true } = Astro.props;
+const t = copy[locale];
+const path = pagePath(Astro.url.pathname);
+---
+
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang={locale} transition:animate={fade({ duration: '200ms' })}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Metadata {...Astro.props} />
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content={siteName} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#f2f2f0" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <script is:inline>
+      let accessNavigation = false;
+      try {
+        const handoff = JSON.parse(sessionStorage.getItem('sdk_access_navigation'));
+        if (handoff) {
+          sessionStorage.removeItem('sdk_access_navigation');
+          const target = new URL(handoff.path, location.origin);
+          accessNavigation = handoff.expires >= Date.now() && target.origin === location.origin &&
+            target.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') &&
+            target.search === location.search;
+          if (accessNavigation && handoff.fade === 'native') {
+            const css = document.createElement('style');
+            css.textContent = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; } }';
+            document.head.append(css);
+          }
+          if (accessNavigation && handoff.fade === 'css') {
+            document.documentElement.dataset.loginFade = '';
+          }
+        }
+      } catch {}
+      try {
+        const cookies = document.cookie.split('; ');
+        document.documentElement.dataset.theme = cookies.includes('sdk_theme=dark') ? 'dark' : 'light';
+        if (document.documentElement.dataset.theme === 'dark') {
+          document.querySelector('meta[name="theme-color"]').content = '#1a1a1d';
+        }
+        if (!accessNavigation && location.pathname === '/' && cookies.includes('sdk_locale=en')) {
+          location.replace('/en/' + location.search + location.hash);
+        }
+      } catch {}
+    </script>
+    <ClientRouter />
+  </head>
+  <body id="top">
+    <PageLoader label={t.loading} />
+    <a class="skip" href="#main">
+      {t.skip}
+    </a>
+    <BottomReveal>
+      <Navbar {locale} {path} />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer {locale} showCta={showFooterCta} />
+    </BottomReveal>
+    <script>
+      import '../scripts/preferences';
+    </script>
+  </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-login-fade] body { animation: sdk-login-fade 200ms ease-out; }
+  }
+  @keyframes sdk-login-fade { from { opacity: 0; } to { opacity: 1; } }
 </style>

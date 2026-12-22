@@ -1,0 +1,121 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { copy, type Locale } from '../../i18n/utils';
+import type { Project } from '../../lib/media';
+import { personalInstagram } from '../../lib/site';
+import SkillList from '../ui/SkillList.astro';
+
+interface Props {
+  locale: Locale;
+  skills: Project['data']['skills'];
+  references: Project['data']['references'];
+}
+const { locale, skills } = Astro.props;
+const references = Astro.props.references.map((ref) =>
+  ref === 'personal-instagram' ? personalInstagram : ref
+);
+const t = copy[locale];
+const text = (value: string | Record<Locale, string>) => typeof value === 'string' ? value : value[locale];
+---
+
+<div class="info">
+  {skills.length > 0 && (
+    <section>
+      <h2>{t.skills}</h2>
+      <SkillList {locale} {skills} centered />
+    </section>
+  )}
+  {references.length > 0 && (
+    <section>
+      <h2>{t.references}</h2>
+      <dl>
+        {references.map(({ label, value, href }) => (
+          <div>
+            <dt class="text-sm text-muted">{text(label)}</dt>
+            <dd class="mt-1 font-medium">
+              {href ? (
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {text(value)} <ArrowUpRight size={16} class="inline" aria-hidden="true" />
+                </a>
+              ) : text(value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+</div>
+
+<style>
+  .info {
+    display: grid;
+    gap: clamp(32px, 4vw, 64px);
+    text-align: center;
+  }
+  h2 {
+    font-size: clamp(22px, 2vw, 28px);
+    letter-spacing: -0.045em;
+  }
+  dl {
+    max-width: 960px;
+    margin: 34px auto 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px clamp(12px, 2vw, 24px);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  dl > div {
+    grid-column: span 6;
+    min-width: 0;
+    justify-self: start;
+  }
+  @media (min-width: 768px) {
+    dl > div {
+      grid-column: span 4;
+    }
+    dl:has(> div:nth-child(2):last-child) > div,
+    dl:has(> div:nth-child(4):last-child) > div {
+      grid-column: span 6;
+    }
+    dl:has(> div:nth-child(5):last-child) > div:nth-child(-n+2) {
+      grid-column: span 6;
+    }
+    dl:has(> div:nth-child(7):last-child) > div:nth-child(n+4) {
+      grid-column: span 6;
+    }
+    dl > div:only-child {
+      grid-column: 4 / span 6;
+    }
+  }
+  @media (min-width: 1100px) {
+    dl > div {
+      grid-column: span 3;
+    }
+    dl:has(> div:nth-child(4):last-child) > div {
+      grid-column: span 3;
+    }
+    dl:has(> div:nth-child(2):last-child) > div:first-child {
+      grid-column: 4 / span 3;
+    }
+    dl:has(> div:nth-child(3):last-child) > div,
+    dl:has(> div:nth-child(6):last-child) > div,
+    dl:has(> div:nth-child(7):last-child) > div:nth-child(-n+3) {
+      grid-column: span 4;
+    }
+    dl:has(> div:nth-child(5):last-child) > div:nth-child(n+3),
+    dl:has(> div:nth-child(7):last-child) > div:nth-child(n+4) {
+      grid-column: span 3;
+    }
+    dl:has(> div:nth-child(5):last-child) > div:nth-child(n+3) {
+      grid-column: span 4;
+    }
+    dl > div:only-child {
+      grid-column: 4 / span 6;
+    }
+  }
+  dd a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

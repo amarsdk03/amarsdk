@@ -1,0 +1,108 @@
+---
+interface Props {
+  label: string;
+}
+
+// Each pen movement reveals a fine line and the wider ink on its downstroke.
+const strokes = [
+  {
+    line: 'M105 48 C130 29 141 0 105 10 C63 21 9 73 14 105 C21 149 98 133 137 84',
+    ink: 'M90 16 C52 33 9 75 10 101 Q10 120 30 127 C7 107 21 68 90 16',
+    end: 0.29,
+  },
+  {
+    line: 'M137 84 C127 101 112 131 134 127 C148 124 163 105 175 94',
+    ink: 'M137 82 C125 97 108 129 131 127 Q117 123 140 85 Z',
+    end: 0.39,
+  },
+  { line: 'M149 62 L151 59', ink: '', end: 0.43 },
+  {
+    line: 'M175 94 C197 73 220 75 212 92 C203 109 173 140 166 122 C159 104 200 68 213 85',
+    ink: 'M176 126 C156 123 186 84 207 81 C181 80 144 129 176 126',
+    end: 0.59,
+  },
+  {
+    line: 'M219 79 C209 97 187 135 214 126 C230 120 241 100 252 92',
+    ink: 'M219 78 C204 97 185 128 209 127 Q194 121 222 80 Z',
+    end: 0.68,
+  },
+  {
+    line: 'M252 92 C224 124 250 144 282 113 C311 85 286 62 255 89 C237 105 297 108 327 76',
+    ink: 'M263 83 C232 102 227 131 254 129 C235 125 246 100 263 83',
+    end: 0.86,
+  },
+  {
+    line: 'M370 40 Q347 79 335 101',
+    ink: 'M366 38 Q372 33 374 42 L335 102 Q341 83 366 38',
+    end: 0.96,
+  },
+  { line: 'M326 124 L328 121', ink: '', end: 1 },
+];
+---
+
+<div class="signature">
+  <svg viewBox="0 0 360 216" role="img" aria-label={Astro.props.label} data-handwriting="greeting">
+    <g transform="translate(-12 98) rotate(-19)">
+      {strokes.map(({ line, ink, end }, index) => (
+        <g>
+          <mask id={`greeting-${index}`} maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="155">
+            <path
+              d={line}
+              pathLength="1"
+              data-end={end}
+              fill="none"
+              stroke="white"
+              stroke-width="16"
+              stroke-dasharray="1 2"
+            />
+          </mask>
+          <g mask={`url(#greeting-${index})`}>
+            <path d={line} fill="none" stroke="currentColor" stroke-width={ink ? 5.2 : 10.4} />
+            {ink && <path d={ink} fill="currentColor" stroke="currentColor" stroke-width="1.3" />}
+          </g>
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+<style>
+  .signature {
+    position: absolute;
+    left: 0.75rem;
+    top: calc(100% - 0.5rem);
+    width: clamp(110px, 40vw, 150px);
+    flex: 1;
+    pointer-events: none;
+    color: #ed1717;
+    transition: color var(--theme-duration) ease-in-out;
+  }
+  :global(html[data-theme='dark']) .signature {
+    color: #ff4747;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    transform: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (min-width: 48rem) {
+    .signature {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: auto;
+      align-self: flex-start;
+    }
+    svg {
+      left: auto;
+      right: -2rem;
+      width: min(100% + 2rem, 20vw, 380px);
+      transform: translate(25%, -49%);
+    }
+  }
+</style>
+<script>
+  import '../../scripts/handwriting';
+</script>

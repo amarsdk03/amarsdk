@@ -1,0 +1,70 @@
+---
+// The coordinates follow the original pen marks. Each change of pressure
+// continues from the end of the preceding curve, except where the pen lifts.
+const strokes = [
+  // Start at the lower flourish, loop up and back down, then cross to the right.
+  { d: 'M211 168 C198 178 181 195 167 204 C153 212 155 188 166 164', width: 2, end: 0.07 },
+  { d: 'M166 164 C181 137 188 96 199 67 C207 46 222 43 213 59', width: 2.65, end: 0.16 },
+  { d: 'M213 59 C189 104 147 148 105 184 C73 211 54 226 53.5 218.5', width: 2, end: 0.32 },
+  { d: 'M53.5 218.5 C53 212 77 197 105 184', width: 1.85, end: 0.36 },
+  { d: 'M105 184 C133 171 165 162 203 154 C242 146 280 139 312 146', width: 2.45, end: 0.49 },
+
+  // Connected lowercase letters
+  { d: 'M166 164 C182 147 200 130 205 132 C209 134 200 146 193 155', width: 2.45, end: 0.55 },
+  { d: 'M193 155 C207 140 219 127 221 131 C223 134 215 145 210 150 C219 144 232 130 234 132', width: 2.1, end: 0.61 },
+  { d: 'M234 132 C235 135 220 148 226 147 C232 146 239 138 245 133', width: 2.55, end: 0.64 },
+  { d: 'M245 133 C252 125 263 126 259 133 C256 139 242 147 243 139 C244 131 255 126 260 129', width: 2.25, end: 0.685 },
+  { d: 'M260 129 L264 123 C261 132 253 146 260 144 C266 142 272 132 276 125', width: 2.7, end: 0.72 },
+  { d: 'M276 125 C281 131 289 126 296 124 C288 129 278 138 277 141 C283 141 300 133 313 128', width: 2.25, end: 0.78 },
+
+  // The final sign keeps its original top at y=65 and extends down to y=188.
+  { d: 'M418 74 C402 76 379 93 369 102 C362 109 396 106 397 118', width: 2.05, end: 0.84 },
+  { d: 'M397 118 C398 130 346 180 349 165 C360 144 388 99 397 65', width: 2.4, end: 0.93 },
+  { d: 'M397 65 C393 88 371 143 369 166 C367 185 373 193 385 185', width: 2.8, end: 1 },
+];
+---
+
+<span class="imprint">
+  <svg viewBox="50 46 372 178" aria-hidden="true" data-handwriting="signature">
+    <defs>
+      <pattern id="signature-grain" width="37" height="31" patternUnits="userSpaceOnUse">
+        <rect width="37" height="31" fill="white" />
+        <path stroke="#aaa" stroke-width="1.4" d="M3 5l2 -1 M12 14l3 -2 M27 5l1 1 M19 24l2 1 M31 17l3 -1 M5 27l1 -2" />
+        <path stroke="#666" stroke-width="1" d="M9 10l1 1 M21 3l2 -1 M25 19l1 -1 M12 29l1 -1 M3 18l3 -1 M30 27l2 -2" />
+      </pattern>
+      <mask id="signature-ink" maskUnits="userSpaceOnUse" x="50" y="46" width="372" height="178">
+        <rect x="50" y="46" width="372" height="178" fill="url(#signature-grain)" />
+      </mask>
+    </defs>
+    <g mask="url(#signature-ink)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      {strokes.map(({ d, width, end }) => (
+        <path {d} stroke-width={width} pathLength="1" stroke-dasharray="1 2" data-end={end} />
+      ))}
+    </g>
+  </svg>
+</span>
+
+<style>
+  .imprint {
+    display: block;
+    /* Only the label determines the width of the parent. */
+    contain: inline-size;
+    margin-bottom: 2.5rem;
+    color: var(--ink);
+    pointer-events: none;
+  }
+  svg {
+    width: min(200%, 90vw);
+    height: auto;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  @media (width < 768px) {
+    svg { width: min(170%, 90vw); }
+  }
+</style>
+
+<script>
+  import '../../scripts/handwriting';
+</script>

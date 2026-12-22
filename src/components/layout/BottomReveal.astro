@@ -1,0 +1,238 @@
+<div data-reveal>
+  <div class="wall" aria-hidden="true">
+    <div class="tag"></div>
+    <svg class="eyes" viewBox="0 0 276 204" fill="none">
+      <defs>
+        <radialGradient id="sclera" cx="47%" cy="47%" r="54%">
+          <stop offset=".63" stop-color="#fff" />
+          <stop offset=".78" stop-color="#f8f8fa" />
+          <stop offset=".88" stop-color="#dedde0" />
+          <stop offset=".96" stop-color="#959198" />
+          <stop offset="1" stop-color="#56525b" />
+        </radialGradient>
+        <linearGradient id="iris" x2="0" y2="1">
+          <stop stop-color="#301104" />
+          <stop offset=".45" stop-color="#6f3406" />
+          <stop offset=".8" stop-color="#cd7a07" />
+          <stop offset="1" stop-color="#ffce39" />
+        </linearGradient>
+        <radialGradient id="rim">
+          <stop offset=".75" stop-color="#542100" stop-opacity="0" />
+          <stop offset=".92" stop-color="#542100" stop-opacity=".14" />
+          <stop offset="1" stop-color="#351606" stop-opacity=".88" />
+        </radialGradient>
+        <clipPath id="eyelids"><ellipse class="lid" rx="62" ry="100" /></clipPath>
+      </defs>
+      <g class="reaction">
+        {[65, 211].map((x) => (
+          <g transform={`translate(${x} 102)`}>
+            <path d="M-59 0Q-5 9 59 0" stroke="#291817" stroke-width="7" stroke-linecap="round" />
+            <g clip-path="url(#eyelids)">
+              <ellipse rx="62" ry="100" fill="url(#sclera)" />
+              <g class="pupil">
+                <circle r="37" fill="url(#iris)" />
+                <circle r="37" fill="url(#rim)" />
+                <circle cy="-2" r="27" fill="#200e04" />
+                <circle cx="14" cy="-19" r="9" fill="#fff" />
+                <circle cx="-16" cy="19" r="3" fill="#ffefbe" opacity=".8" />
+              </g>
+            </g>
+          </g>
+        ))}
+        <path
+          class="surprise"
+          fill="#ff2522"
+          transform="translate(294 22) rotate(-11)"
+          d="M0 0H60L46 104H14ZM12 120H48V156H12Z"
+        />
+      </g>
+    </svg>
+  </div>
+  <div class="surface">
+    <slot />
+    <div class="hands" data-hands aria-hidden="true">
+      <span data-glove></span>
+      <span data-glove></span>
+    </div>
+  </div>
+</div>
+<script>
+  import '../../scripts/bottom-reveal';
+</script>
+<style>
+  [data-reveal] {
+    position: relative;
+    overflow: clip;
+    --lift: min(100dvh / 3, 350px);
+    --character-x: 33%;
+    --glove-scale: 1.35;
+    --glove-size: calc(min(24vw, var(--lift) * 0.53, 145px) * var(--glove-scale));
+    --grip-depth: min(var(--glove-size) * 0.28, 33px * var(--glove-scale));
+    --grip-gap: min(4vw, var(--lift) * 0.16);
+    --lift-duration: 150ms;
+    --look-duration: 3s;
+    --reaction-delay: calc(var(--lift-duration) + var(--look-duration) - 50ms);
+    --quint-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --circ-out: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  .surface {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    background: var(--bg);
+  }
+  .wall,
+  .hands {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  [data-phase] .wall {
+    --eyes-width: min(32.4vw, var(--lift) * 0.816);
+    --tag-width: calc(min(30vw, var(--lift) * 1.15) * 1.075);
+    --tag-center: 75%;
+    display: block;
+    bottom: 0;
+    height: var(--lift);
+    background: #924537 var(--bricks) center / auto 100% repeat-x;
+    image-rendering: pixelated;
+  }
+  .wall::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 35%, transparent 28%, #180e2842 100%);
+  }
+  .tag {
+    position: absolute;
+    z-index: 1;
+    left: var(--tag-center);
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-7deg);
+    width: var(--tag-width);
+    aspect-ratio: 1;
+    background: var(--tag) center / contain no-repeat;
+    filter: sepia(25%) brightness(93%);
+    mix-blend-mode: screen;
+    opacity: 0.86;
+    mask-image: url('../../assets/reveal/wear.svg');
+    mask-size: 64px 64px;
+  }
+  .eyes {
+    /* Reserve the space to the right of the eyes for the final exclamation mark. */
+    --shift: calc(var(--eyes-width) * var(--eye-offset, 0));
+    position: absolute;
+    z-index: 1;
+    overflow: visible;
+    image-rendering: auto;
+    top: 50%;
+    left: min(
+      var(--character-x) + var(--shift),
+      var(--tag-center) - var(--tag-width) * 0.42 - var(--eyes-width) * 0.89
+    );
+    translate: -50% -50%;
+    width: var(--eyes-width);
+    filter: drop-shadow(0 5px 5px #31101375);
+  }
+  .pupil {
+    transform: translate(26px, 6px);
+  }
+  .eyes,
+  .pupil,
+  .lid {
+    animation: look var(--look-duration) var(--lift-duration) ease-in-out both;
+    animation-play-state: paused;
+  }
+  [data-phase='up'] :is(.eyes, .pupil, .lid) {
+    animation-play-state: running;
+  }
+  .eyes {
+    animation-name: glance;
+    animation-timing-function: ease-out;
+  }
+  .lid {
+    animation-name: blink;
+  }
+  .surprise {
+    opacity: 0;
+  }
+  [data-phase='up'] .reaction {
+    transform-origin: center;
+    animation: recoil 320ms ease-out var(--reaction-delay);
+  }
+  @keyframes recoil {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(0.91); }
+  }
+  [data-phase='up'] .surprise {
+    animation: surprise 500ms linear var(--reaction-delay);
+  }
+  @keyframes surprise {
+    0% { opacity: 0; }
+    10%, 100% { opacity: 1; }
+  }
+  @keyframes glance {
+    0%, 17% { transform: translate(3.5%, 0.25%); }
+    21%, 44% { transform: translate(-3.5%, -0.4%); }
+    47%, 67% { transform: translate(-2.5%, 0.6%); }
+    71%, 98.3333% { transform: translate(3%, -0.5%); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes look {
+    0%, 15% { transform: translate(26px, 6px); }
+    21%, 42% { transform: translate(-25px, -9px); }
+    47%, 65% { transform: translate(-18px, 17px); }
+    71%, 98.3333% { transform: translate(24px, -14px); }
+    100% { transform: translate(0, 0); }
+  }
+  @keyframes blink {
+    0%, 28%, 33%, 78%, 83%, 100% { transform: scaleY(1); }
+    30%, 80% { transform: scaleY(0); }
+  }
+  [data-phase] .hands {
+    inset-inline: auto;
+    width: max-content;
+    left: max(var(--character-x), var(--glove-size) + var(--grip-gap) / 2 + 2.5%);
+    translate: -50% 0;
+    top: 100%;
+    display: flex;
+    justify-content: center;
+    gap: var(--grip-gap);
+    filter: drop-shadow(0 3px 1px #24121638);
+  }
+  [data-glove] {
+    width: var(--glove-size);
+    aspect-ratio: 200 / 134;
+    background: var(--glove) center / contain no-repeat;
+    translate: var(--shift-x) var(--shift-y);
+    transform-origin: 50% 40%;
+    transform: rotate(var(--tilt));
+  }
+  [data-glove]:last-child {
+    scale: -1 1;
+  }
+  @media (max-width: 767px) {
+    [data-reveal] {
+      --character-x: 28%;
+    }
+    [data-phase] .wall {
+      --eyes-width: min(37.2vw, var(--lift) * 0.684);
+      --tag-width: calc(min(40vw, var(--lift) * 1.08) * 1.075);
+      --tag-center: 78%;
+    }
+    .eyes {
+      top: 45%;
+    }
+    .tag {
+      top: 46%;
+    }
+  }
+  [data-phase='up'] .surface {
+    transform: translateY(calc(-1 * var(--lift)));
+    transition: transform var(--lift-duration) var(--quint-out);
+  }
+  [data-phase='down'] .surface {
+    transition: transform 100ms var(--circ-out);
+  }
+</style>

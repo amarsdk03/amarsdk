@@ -1,0 +1,221 @@
+---
+import { Eye, EyeOff } from '@lucide/astro';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?inline';
+import Logo from './ui/Logo.astro';
+import { copy, url, type Locale } from '../i18n/utils';
+import { siteName } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { access } = copy[locale];
+const font = `@font-face { font-family: Inter; src: url("${inter}") format("woff2"); font-weight: 100 900; font-display: swap; }`;
+---
+
+<!doctype html>
+<html lang={locale} data-local-access={import.meta.env.DEV ? url(locale) : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{access.title} — {siteName}</title>
+    <style is:inline set:html={font}></style>
+  </head>
+  <body>
+    <main>
+      <form class="card" action="/api/access" method="post" aria-label={access.title} data-access-card>
+        <div class="mark"><Logo /></div>
+        <input type="hidden" name="next" value="__PORTFOLIO_NEXT__" />
+        <div class="field">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            aria-label={access.password}
+            placeholder={access.placeholder}
+            data-placeholder={access.placeholder}
+            data-invalid-placeholder={access.invalid}
+            data-retry-placeholder={access.retry}
+            autocomplete="current-password"
+            maxlength="1024"
+            required
+          />
+          <button type="button" class="visibility" aria-label={access.show} aria-controls="password" data-show={access.show} data-hide={access.hide}>
+            <Eye size={20} aria-hidden="true" class="eye" />
+            <EyeOff size={20} aria-hidden="true" class="eye-off" />
+          </button>
+        </div>
+        <span class="sr-only" role="status" aria-live="polite"></span>
+        <button type="submit" class="submit">{access.submit}</button>
+      </form>
+    </main>
+    <script is:inline>
+      const form = document.querySelector('[data-access-card]');
+      const root = document.documentElement;
+      const password = form.elements.password;
+      const visibility = form.querySelector('[data-show]');
+      const status = form.querySelector('[role="status"]');
+      const submit = form.querySelector('[type="submit"]');
+      const submitLabel = submit.textContent;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let redTimer;
+      let placeholderTimer;
+      let submitting = false;
+
+      function feedback(invalid) {
+        clearTimeout(redTimer);
+        clearTimeout(placeholderTimer);
+        delete form.dataset.accessInvalid;
+        submit.textContent = submitLabel;
+        if (invalid) {
+          password.value = '';
+          password.setAttribute('aria-invalid', 'true');
+          void password.offsetWidth;
+          form.dataset.accessInvalid = '';
+          redTimer = setTimeout(() => delete form.dataset.accessInvalid, 1000);
+        } else {
+          submit.textContent = password.dataset.retryPlaceholder;
+        }
+        password.placeholder = invalid ? password.dataset.invalidPlaceholder : password.dataset.retryPlaceholder;
+        status.textContent = password.placeholder;
+        password.focus();
+        placeholderTimer = setTimeout(() => {
+          password.placeholder = password.dataset.placeholder;
+          submit.textContent = submitLabel;
+          status.textContent = '';
+        }, 3000);
+      }
+
+      password.addEventListener('input', () => password.removeAttribute('aria-invalid'));
+      const query = new URLSearchParams(location.search);
+      if (root.hasAttribute('data-local-access')) {
+        form.elements.next.value = query.get('next') ?? root.dataset.localAccess;
+        if (query.get('error') === 'password') feedback(true);
+      } else if (form.hasAttribute('data-access-invalid')) {
+        feedback(true);
+      }
+
+      visibility.addEventListener('click', () => {
+        const visible = password.type === 'password';
+        password.type = visible ? 'text' : 'password';
+        visibility.setAttribute('aria-label', visible ? visibility.dataset.hide : visibility.dataset.show);
+      });
+
+      function setSubmitting(value) {
+        submitting = value;
+        submit.disabled = value;
+        form.setAttribute('aria-busy', String(value));
+      }
+
+      async function go(next) {
+        const target = new URL(next, location.origin);
+        if (target.origin !== location.origin) throw new Error('Invalid access destination.');
+        const animate = !motion.matches;
+        let native = animate && typeof PageSwapEvent === 'function' && typeof PageRevealEvent === 'function';
+        try {
+          sessionStorage.setItem('sdk_access_navigation', JSON.stringify({
+            path: target.pathname + target.search,
+            fade: !animate ? 'none' : native ? 'native' : 'css',
+            expires: Date.now() + 15000,
+          }));
+        } catch {
+          native = false;
+        }
+        if (native) {
+          const css = document.createElement('style');
+          css.textContent = '@view-transition { navigation: auto; }';
+          document.head.append(css);
+        }
+        if (animate && !native) {
+          await document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished;
+        }
+        location.replace(target.href);
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (submitting) return;
+        setSubmitting(true);
+        let navigated = false;
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: new URLSearchParams(new FormData(form)),
+          });
+          if (response.status === 401) {
+            feedback(true);
+          } else if (!response.ok) {
+            feedback(false);
+          } else {
+            const { next } = await response.json();
+            await go(next);
+            navigated = true;
+          }
+        } catch {
+          feedback(false);
+        } finally {
+          if (!navigated) setSubmitting(false);
+        }
+      });
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) setSubmitting(false);
+      });
+    </script>
+  </body>
+</html>
+
+<style is:inline>
+  :root { background: #f2f2f0; color: #1a1a1d; color-scheme: light; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, Arial, sans-serif; }
+  main { display: grid; min-height: 100dvh; place-items: center; padding: 48px 20px; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .card {
+    --control-radius: 8px;
+    width: min(100%, 24rem);
+    padding: clamp(20px, 6vw, 36px);
+  }
+  .mark { width: 96px; height: 96px; margin: 0 auto 40px; }
+  .mark svg { display: block; width: 100%; height: 100%; }
+  .field { position: relative; }
+  .field input {
+    display: block; width: 100%; min-height: 48px; color: inherit; background: #f2f2f0;
+    border: 1px solid #1a1a1d; border-radius: var(--control-radius); padding: 10px 49px 10px 12px;
+  }
+  .field input::placeholder { color: #606064; }
+  .visibility {
+    position: absolute; inset: 2px 2px 2px auto; width: 44px; display: grid; place-items: center;
+    color: inherit; border: 0; border-radius: 10px; background: transparent;
+  }
+  .field [type="password"] ~ .visibility .eye-off,
+  .field [type="text"] ~ .visibility .eye { display: none; }
+  .submit {
+    width: 100%; min-height: 44px; margin-top: 16px; border: 1px solid #1a1a1d;
+    border-radius: var(--control-radius); background: #1a1a1d; color: #f2f2f0;
+  }
+  .submit:focus-visible { outline-color: #1a1a1d; }
+  .submit:disabled { opacity: .7; cursor: wait; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  [data-access-invalid] input {
+    border-color: #b42318;
+    outline-color: #b42318;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .field input { transition: border-color 500ms ease, outline-color 500ms ease; }
+    [data-access-invalid] .field { animation: password-shake 300ms ease-out; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+  }
+  @keyframes password-shake {
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+  }
+</style>

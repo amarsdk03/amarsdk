@@ -1,0 +1,51 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { widths, type Project } from '../../lib/media';
+interface Props {
+  cover: Project['data']['cover'];
+  sizes: string;
+  priority?: boolean;
+}
+const { cover, sizes, priority = false } = Astro.props;
+const dark =
+  cover.dark &&
+  (await getImage({
+    src: cover.dark,
+    widths: widths(cover.dark.width, 1920),
+    format: 'webp',
+    quality: 87,
+  }));
+---
+
+<picture class="cover">
+  {dark && <source data-dark-cover media="not all" sizes={sizes} srcset={dark.srcSet.attribute} />}
+  <Image
+    src={cover.light}
+    alt=""
+    widths={widths(cover.light.width, 1920)}
+    {sizes}
+    quality={87}
+    format="webp"
+    priority={priority}
+  />
+</picture>
+<style>
+  .cover {
+    display: block;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--wash);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 300ms ease;
+  }
+  @media (hover: hover) {
+    :global(.project-card:hover) img {
+      transform: scale(1.025);
+    }
+  }
+</style>

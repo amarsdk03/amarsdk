@@ -1,0 +1,38 @@
+---
+import { Asterisk } from '@lucide/astro';
+import Greeting from './Greeting.astro';
+import Button from '../ui/Button.astro';
+import { copy, url, type Locale } from '../../i18n/utils';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section id="about" class="section grid items-start gap-8 md:grid-cols-[1fr_2fr]">
+  <div class="relative flex items-center justify-end gap-4 md:justify-start">
+    <h2 class="flex shrink-0 items-center gap-2 text-xl tracking-tight">
+      <Asterisk size={28} />
+      {t.about}
+    </h2>
+    <Greeting label={t.greeting} />
+  </div>
+  <div>
+    <p class="bio ps-16 text-right md:ps-0 md:pe-16 md:text-left">{t.bio}</p>
+    <p class="muted mt-6 mb-9 max-w-xl ps-16 text-right md:ps-0 md:text-left">{t.intro}</p>
+    <div class="flex justify-center md:justify-start">
+      <Button label={t.more} href={url(locale, '/about-me')} />
+    </div>
+  </div>
+</section>
+<style>
+  .bio {
+    font-weight: 510;
+    letter-spacing: -0.056em;
+    line-height: 1.12;
+    font-size: clamp(2rem, 3.75vw, 4.5rem);
+    max-width: 24ch;
+    text-wrap: pretty;
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'instagram' | 'outline';
+}
+const { href, label, variant } = Astro.props;
+---
+
+<a
+  class:list={['pill', { instagram: variant === 'instagram', 'pill-outline': variant === 'outline' }]}
+  href={href}
+  target={variant === 'instagram' ? '_blank' : undefined}
+  rel={variant === 'instagram' ? 'noopener noreferrer' : undefined}
+>
+  {variant === 'instagram' ? (
+    <svg class="instagram-mark" width="24" height="24" viewBox="0 0 24 24" fill="none"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <defs>
+        <linearGradient id="instagram-icon" gradientUnits="userSpaceOnUse" x1="4" y1="22" x2="20" y2="2">
+          <stop offset="0" stop-color="var(--ig-yellow)" />
+          <stop offset=".25" stop-color="var(--ig-orange)" />
+          <stop offset=".5" stop-color="var(--ig-pink)" />
+          <stop offset=".74" stop-color="var(--ig-magenta)" />
+          <stop offset="1" stop-color="var(--ig-violet)" />
+        </linearGradient>
+        <g id="instagram-shape">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M17.5 6.5h.01" />
+        </g>
+      </defs>
+      <use class="plain-icon" href="#instagram-shape" stroke="currentColor" />
+      <use class="colored-icon" href="#instagram-shape" stroke="url(#instagram-icon)" />
+    </svg>
+  ) : null}
+  {label}
+  {variant !== 'instagram' && <ArrowUpRight size={20} aria-hidden="true" />}
+</a>
+<style>
+  .pill-outline {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .instagram {
+    --ig-yellow: #ffcb00;
+    --ig-orange: #ff5900;
+    --ig-pink: #ff005b;
+    --ig-magenta: #f000d8;
+    --ig-violet: #8611f4;
+    --ig-transition: 250ms ease-out;
+    position: relative;
+    isolation: isolate;
+    gap: 0.65em;
+    color: var(--ink);
+    background: transparent;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .instagram::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(40deg, var(--ig-yellow), var(--ig-orange), var(--ig-pink), var(--ig-magenta), var(--ig-violet));
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: opacity var(--ig-transition);
+  }
+  .instagram:hover .instagram-mark {
+    transform: none;
+  }
+  .colored-icon,
+  .plain-icon {
+    transition: opacity var(--ig-transition);
+  }
+  .instagram::before,
+  .colored-icon,
+  .instagram:hover .plain-icon {
+    opacity: 0;
+  }
+  .instagram:hover::before,
+  .instagram:hover .colored-icon {
+    opacity: 1;
+  }
+</style>

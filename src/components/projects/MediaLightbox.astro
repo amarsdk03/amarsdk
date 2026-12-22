@@ -1,0 +1,100 @@
+---
+import { X, ArrowLeft, ArrowRight } from '@lucide/astro';
+import { copy, type Locale } from '../../i18n/utils';
+interface Props {
+  locale: Locale;
+}
+const t = copy[Astro.props.locale];
+---
+
+<dialog aria-label={t.gallery}>
+  <div class="toolbar">
+    <span data-count class="tabular-nums"></span>
+    <button data-close autofocus aria-label={t.close}>
+      <X />
+    </button>
+  </div>
+  <div data-stage>
+    <p hidden data-error role="alert">
+      {t.mediaError}{' '}
+      <span class="underline" data-open-file={t.openFile}></span>
+    </p>
+  </div>
+  <div class="toolbar">
+    <button data-prev-media aria-label={t.previousMedia}>
+      <ArrowLeft />
+    </button>
+    <span data-caption aria-live="polite"></span>
+    <button data-next-media aria-label={t.nextMedia}>
+      <ArrowRight />
+    </button>
+  </div>
+</dialog>
+<script>
+  import '../../scripts/media-lightbox';
+</script>
+<style>
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    color: white;
+    background: rgb(12 12 14/0.94);
+    padding-block: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom));
+    padding-inline: max(clamp(12px, 3vw, 54px), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  dialog::backdrop {
+    background: #0007;
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    animation: open 0.18s ease-out;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: center;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #fff6;
+  }
+  button:hover {
+    background: #fff2;
+  }
+  [data-stage] {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    position: relative;
+  }
+  [data-stage] :global(:is(img, video)) {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  @keyframes open {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+import Placeholder from '../components/Placeholder.astro';
+---
+
+<Placeholder locale="it" page="missing" />
+<script is:inline>
+  if (location.pathname.startsWith('/en/') && !/^\/en\/404\/?$/.test(location.pathname)) {
+    location.replace('/en/404');
+  }
+</script>

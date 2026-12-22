@@ -1,5 +1,9 @@
 # build output
 dist/
+.vercel/
+/media-source/
+/media-web/
+/.cache/
 
 # generated types
 .astro/

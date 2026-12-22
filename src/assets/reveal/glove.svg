@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 134">
+  <defs>
+    <linearGradient id="glove" x2="0.08" y2="1">
+      <stop offset=".44" stop-color="#fff"/>
+      <stop offset=".85" stop-color="#f4f6fc"/>
+      <stop offset="1" stop-color="#d0d5e0"/>
+    </linearGradient>
+    <path id="grip" d="M9 77C4 52 15 24 31 24Q42 24 48 36C57 10 76 1 92 25C105-1 127 0 140 23C152 3 170 3 181 21C195 45 191 72 176 81Q161 89 147 77C138 90 114 91 101 78C92 91 70 94 56 80C43 95 13 98 9 77Z"/>
+    <clipPath id="inside"><use href="#grip"/></clipPath>
+  </defs>
+  <use href="#grip" fill="url(#glove)"/>
+  <g clip-path="url(#inside)" fill="#c6cedd">
+    <path d="M8 49Q15 96 52 69Q76 86 97 68Q121 84 143 67Q173 86 187 42L203 94L7 101Z"/>
+    <path d="M46 35Q34 61 49 78L57 81Q43 51 55 31ZM89 22Q77 48 91 77L101 80Q87 44 99 19ZM138 19Q124 42 136 77L147 79Q135 49 148 15Z"/>
+  </g>
+  <use href="#grip" fill="none" stroke="#28303f" stroke-width="7" stroke-linejoin="round"/>
+  <path fill="#28303f" d="M45 34C39 51 42 70 54 82L58 80Q44 57 53 32ZM89 22C81 43 86 66 99 80L103 78Q88 52 97 21ZM137 20Q126 53 146 79L150 77Q136 49 145 20Z"/>
+</svg>

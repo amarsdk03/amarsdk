@@ -1,0 +1,166 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { Play, Maximize2 } from '@lucide/astro';
+import { copy, type Locale } from '../../i18n/utils';
+import { videoUrl, widths, type MediaItem, type MediaGroup } from '../../lib/media';
+interface Props {
+  hero: boolean;
+  item: MediaItem;
+  locale: Locale;
+  layout: MediaGroup['layout'];
+  index: number;
+}
+const { item, locale, layout, index, hero } = Astro.props;
+const t = copy[locale];
+const video = item.type === 'video';
+const preview = video ? item.poster : item.src;
+const title = video ? item.title[locale] : (item.title ?? item.alt)[locale];
+const staticSrc = video ? undefined : (await getImage({ src: item.src, format: 'webp', quality: 94 })).src;
+const src = video ? videoUrl(item.src) : item.animatedSrc?.src ?? staticSrc!;
+const seconds = video ? Math.round(item.duration) : 0;
+const duration = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+const sizes = {
+  portraits: '(max-width: 900px) 45vw, min(30vw, 390px)',
+  graphics: index < 2 ? 'min(45vw, 590px)' : 'min(30vw, 390px)',
+  pairs: 'min(45vw, 590px)',
+  identity: 'min(54vw, 700px)',
+  mixed: index === 0 ? 'min(62vw, 800px)' : 'min(31vw, 400px)',
+  single: 'min(92vw, 1200px)',
+};
+---
+
+<a
+  href={src}
+  data-astro-reload
+  data-kind={item.type}
+  data-static-src={!video && item.animatedSrc ? staticSrc : undefined}
+  data-title={title}
+  aria-label={video ? `${t.playVideo} · ${title} · ${duration}` : `${t.openImage} · ${title}`}
+  style={`--ratio:${preview.width}/${preview.height}`}
+>
+  <span class="preview">
+    <Image
+      src={preview}
+      alt={video ? '' : item.alt[locale]}
+      widths={widths(preview.width, 1280)}
+      sizes={(layout === 'single' ? '' : '(max-width: 767px) 45vw, ') + sizes[layout]}
+      format="webp"
+      quality={82}
+      loading={hero ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+    {video ? (
+      <>
+        <span class="play">
+          <Play size={22} fill="currentColor" aria-hidden="true" />
+        </span>
+        <span class="duration">{duration}</span>
+      </>
+    ) : (
+      <span class="zoom">
+        <Maximize2 size={18} aria-hidden="true" />
+      </span>
+    )}
+  </span>
+  {!hero && <span class="caption">{title}</span>}
+</a>
+<style>
+  a {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-width: 0;
+    width: 100%;
+    align-self: var(--tile-align, center);
+  }
+  .caption {
+    text-align: center;
+    padding-top: 10px;
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.875rem, 1.2vw, 1rem);
+  }
+  .preview {
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius);
+    aspect-ratio: var(--frame-ratio, var(--ratio));
+    background: var(--wash);
+    min-width: 0;
+    width: 100%;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.28s ease;
+  }
+  .preview > span {
+    display: grid;
+    place-items: center;
+    color: white;
+    background: rgb(0 0 0/0.68);
+  }
+  .play {
+    border: 1px solid #fff7;
+    border-radius: 50%;
+    width: clamp(46px, 5vw, 66px);
+    aspect-ratio: 1;
+    padding-left: 3px;
+    transition: transform 0.2s;
+  }
+  .duration,
+  .zoom {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+  }
+  .duration {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .zoom {
+    padding: 10px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  a:focus-visible .zoom {
+    opacity: 1;
+  }
+  @media (width < 768px) {
+    a:has(.caption) .play {
+      width: clamp(30px, 8vw, 42px);
+    }
+    a:has(.caption) .play :global(svg) {
+      width: 50%;
+      height: 50%;
+    }
+    a:has(.caption) .duration {
+      bottom: 5px;
+      right: 5px;
+      padding: 2px 5px;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+  }
+  @media (hover: hover) {
+    a:hover img {
+      transform: scale(1.025);
+    }
+    a:hover .play {
+      transform: scale(1.07);
+    }
+    a:hover .zoom {
+      opacity: 1;
+    }
+  }
+</style>

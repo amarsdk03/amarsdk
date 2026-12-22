@@ -1,0 +1,40 @@
+---
+import { ArrowUp } from '@lucide/astro';
+import Button from '../ui/Button.astro';
+import { copy, url, type Locale } from '../../i18n/utils';
+interface Props {
+  locale: Locale;
+  showCta?: boolean;
+}
+const { locale, showCta = true } = Astro.props;
+const t = copy[locale];
+---
+
+<footer class="wrap">
+  {showCta && (
+    <div class="section flex flex-wrap items-center justify-between gap-8">
+      <div class="w-full text-center md:w-auto md:text-left">
+        <h2 class="display">{t.work}</h2>
+        <p class="muted mt-4">{t.invitation}</p>
+      </div>
+      <div class="flex w-full justify-center md:w-auto">
+        <Button label={t.contact} href={url(locale, '/contact-me')} />
+      </div>
+    </div>
+  )}
+  <div class="footer-links flex justify-between items-center py-5 text-sm">
+    <span>Amar Sidkir - {new Date().getFullYear()}</span>
+    <a class="inline-flex items-center gap-2 min-h-11 hover:underline" href="#top">
+      {t.top}
+      <ArrowUp size={16} />
+    </a>
+  </div>
+</footer>
+
+<style>
+  .footer-links {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    /* Leave room for the fingertips even when the copyright wraps to two lines. */
+    translate: 0 min(0px, 12px - var(--grip-depth, 0px));
+  }
+</style>

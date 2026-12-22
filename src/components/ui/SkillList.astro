@@ -1,0 +1,135 @@
+---
+import type { Locale } from '../../i18n/utils';
+import type { Project } from '../../lib/media';
+import SkillIcon from '../projects/SkillIcon.astro';
+
+interface Props {
+  locale: Locale;
+  skills: Project['data']['skills'];
+  centered?: boolean;
+}
+
+const { locale, skills, centered = false } = Astro.props;
+const text = (value: string | Record<Locale, string>) => typeof value === 'string' ? value : value[locale];
+---
+
+<ul data-skills class:list={['skills flex flex-wrap gap-2', { 'mx-auto mt-7 justify-center': centered }]}>
+  {skills.map(({ name, icon }) => (
+    <li>
+      <button type="button" class="skill" aria-label={text(name)}>
+        <SkillIcon {icon} />
+      </button>
+      <span class="tip" aria-hidden="true">{text(name)}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .skills {
+    max-width: calc(264px + 2.5rem);
+  }
+  li {
+    position: relative;
+  }
+  .skill {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    aspect-ratio: 1;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: transform 200ms ease-out;
+  }
+  button.skill {
+    cursor: default;
+  }
+  .skill :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  @media (min-width: 768px) {
+    .skills { max-width: calc(288px + 2.5rem); }
+    .skill { width: 48px; }
+    .skill :global(svg) { width: 24px; height: 24px; }
+  }
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: calc(50% + var(--offset, 0px));
+    z-index: 1;
+    width: max-content;
+    max-width: min(15rem, 90vw);
+    overflow-wrap: anywhere;
+    padding: 3px 10px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 7px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 4px;
+    transition: opacity 150ms ease-out, translate 180ms ease-out;
+  }
+  li[data-open] .skill {
+    background: var(--ink);
+    color: var(--bg);
+    transform: translateY(-3px);
+  }
+  li[data-open] .tip {
+    opacity: 1;
+    translate: -50% 0;
+  }
+</style>
+
+<script>
+  import { createSkillClick } from '../../scripts/skill-click';
+
+  document.addEventListener('astro:page-load', () => {
+    const skills = document.querySelectorAll<HTMLElement>('[data-skills] .skill');
+    if (!skills.length) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const playClick = createSkillClick(signal);
+    let active: HTMLElement | undefined;
+    function hide() {
+      active?.removeAttribute('data-open');
+      active = undefined;
+    }
+    for (const skill of skills) {
+      const item = skill.parentElement!;
+      const tip = item.querySelector<HTMLElement>('.tip')!;
+      function show() {
+        hide();
+        const { left, width } = item.getBoundingClientRect();
+        const center = left + width / 2;
+        const edge = tip.offsetWidth / 2 + 12;
+        const shift = Math.max(edge - center, Math.min(0, document.documentElement.clientWidth - edge - center));
+        tip.style.setProperty('--offset', shift + 'px');
+        active = item;
+        item.setAttribute('data-open', '');
+      }
+      skill.addEventListener('focus', show, { signal });
+      if (skill instanceof HTMLButtonElement) skill.addEventListener('click', show, { signal });
+      item.addEventListener('pointerenter', show, { signal });
+      // Scrolling can move an icon under a stationary mouse without a pointer move.
+      let sounded = false;
+      item.addEventListener('pointermove', (event) => {
+        if (sounded || event.pointerType !== 'mouse') return;
+        sounded = true;
+        playClick();
+      }, { signal });
+      item.addEventListener('pointerleave', (event) => {
+        sounded = false;
+        if (event.pointerType !== 'touch' && active === item) hide();
+      }, { signal });
+      skill.addEventListener('blur', () => { if (active === item) hide(); }, { signal });
+    }
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); }, { signal });
+    document.addEventListener('pointerdown', (event) => {
+      if (!active?.contains(event.target as Node)) hide();
+    }, { signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+  });
+</script>

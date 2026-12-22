@@ -1,0 +1,52 @@
+---
+import { copy, url, type Locale } from '../i18n/utils';
+import { contactEmail, personalInstagram } from '../lib/site';
+import Layout from '../layouts/Layout.astro';
+import Button from './ui/Button.astro';
+
+interface Props {
+  locale: Locale;
+  page: 'contact' | 'missing';
+}
+const { locale, page } = Astro.props;
+const t = copy[locale];
+---
+
+<Layout {locale} title={t[page]} description={page === 'contact' ? t.seo.contact : t.missing}
+  missing={page === 'missing'} showFooterCta={page !== 'contact'}>
+  <div class="wrap">
+    <section class="section min-h-[60svh]">
+      {page === 'missing' && <p class="mb-6">404</p>}
+      <h1 class="display mb-8">{t[page]}</h1>
+      {page !== 'missing' && <p class="muted mb-8">{t.soon}</p>}
+      <div class:list={['flex flex-wrap gap-3', { 'contact-actions': page === 'contact' }]}>
+        {page === 'contact' && (
+          <>
+            <Button href={personalInstagram.href} label={t.instagram} variant="instagram" />
+            <Button href={`mailto:${contactEmail}`} label={t.email} variant="outline" />
+          </>
+        )}
+        <Button href={url(locale)} label={t.back} />
+      </div>
+    </section>
+    {page === 'contact' && (
+      <div class="pb-12 md:pb-16">
+        <img
+          src="/virgil.jpg"
+          alt={t.ablohPhotoAlt}
+          width="1440"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          class="mx-auto h-auto w-full max-w-[560px]"
+        />
+      </div>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .contact-actions > :global(.pill) {
+    width: min(100%, 14em);
+  }
+</style>

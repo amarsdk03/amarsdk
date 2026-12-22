@@ -1,0 +1,10 @@
+---
+import ProjectDetail from '../../components/projects/ProjectDetail.astro';
+import { projectPaths } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  return projectPaths();
+}
+---
+
+<ProjectDetail locale="it" project={Astro.props.project} />

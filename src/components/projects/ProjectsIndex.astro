@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUpRight } from '@lucide/astro';
+import Layout from '../../layouts/Layout.astro';
+import ProjectUpdated from './ProjectUpdated.astro';
+import { copy, url, type Locale } from '../../i18n/utils';
+import { widths } from '../../lib/media';
+import { getProjects } from '../../lib/projects';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = copy[locale];
+const projects = await getProjects();
+const sizes = '(min-width: 1440px) min(25vw, 470px), (min-width: 1024px) 33vw, 50vw';
+const previews = import.meta.glob<string>('../../assets/project-previews/*.webm', {
+  eager: true,
+  import: 'default',
+  query: '?url&no-inline',
+});
+const cards = projects.flatMap(({ id, data, standalone }) =>
+  data.sections.flatMap(({ media }) => media.flatMap((item) => {
+    if (!item.card) return [];
+    const { position, preview, id: cardId } = item.card;
+    const video = item.type === 'video';
+    return [{
+      position,
+      href: url(locale, '/projects/' + id),
+      title: video ? item.title[locale] : (item.title ?? item.alt)[locale],
+      category: standalone ? t.other : data.title[locale],
+      image: video ? item.poster : item.src,
+      preview: video ? previews[`../../assets/project-previews/${preview ?? cardId}.webm`] : undefined,
+    }];
+  })),
+).sort((a, b) => a.position - b.position);
+
+const latest = projects.map(({ data }) => data.updatedAt).sort().at(-1);
+---
+
+<Layout {locale} title={t.projects} description={t.seo.projects}>
+  <div class="portfolio" data-project-index>
+    <h1 class="sr-only">{t.projects}</h1>
+    <div class="cards">
+      {cards.map(({ href, title, category, image, preview }, i) => (
+        <a class="entry" href={href} aria-label={`${title} · ${category}`}>
+          <div class:list={['media', {
+            portrait: image.height > image.width,
+            square: image.width === image.height,
+          }]} data-preview={preview}>
+            <Image src={image} alt="" widths={widths(image.width, 1280)} {sizes}
+              format="webp" quality={82} priority={i === 0} />
+          </div>
+          <div class="title">
+            <span>{title}</span>
+            <ArrowUpRight class="shrink-0" size={16} aria-hidden="true" />
+          </div>
+          <p class="meta">{category}</p>
+        </a>
+      ))}
+    </div>
+    {latest && (
+      <div class="updated">
+        <ProjectUpdated {locale} date={latest} monthOnly />
+      </div>
+    )}
+  </div>
+</Layout>
+<script>
+  import '../../scripts/project-previews';
+  import '../../scripts/project-masonry';
+</script>
+<style>
+  .portfolio {
+    --card-gap: clamp(22px, 2vw, 36px);
+    max-width: 1920px;
+    margin-inline: auto;
+    padding: 12px clamp(14px, 1.15vw, 22px) var(--space);
+  }
+  .cards {
+    --columns: 2;
+    column-count: var(--columns);
+    column-gap: clamp(12px, 1.05vw, 20px);
+  }
+  .cards[data-masonry] {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: 1px;
+    align-items: start;
+  }
+  .entry {
+    display: inline-block;
+    width: 100%;
+    break-inside: avoid;
+    margin-bottom: var(--card-gap);
+    vertical-align: top;
+  }
+  .updated {
+    /* The masonry rows already include each card's bottom margin. */
+    margin-top: calc(10rem - var(--card-gap));
+  }
+  .media {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 3 / 2;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--wash);
+  }
+  .portrait {
+    aspect-ratio: 4 / 5;
+  }
+  .square {
+    aspect-ratio: 1;
+  }
+  .media > :global(img),
+  .media > :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+  }
+  .media > :global(video) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fast) ease-out;
+  }
+  .media > :global(video[data-playing]) {
+    opacity: 1;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .entry:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .meta {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  @media (width < 768px) {
+    .portfolio { --card-gap: 12px; }
+    .cards { column-gap: var(--card-gap); }
+    .title,
+    .meta { display: none; }
+  }
+  @media (min-width: 1024px) {
+    .cards { --columns: 3; }
+  }
+  @media (min-width: 1440px) {
+    .cards { --columns: 4; }
+  }
+</style>
