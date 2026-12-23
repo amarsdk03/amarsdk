@@ -7,9 +7,6 @@ cover:
   light: ../../assets/projects/treleague/banner_dark.png
   dark: ../../assets/projects/treleague/banner_light.png
 period: { it: "Settembre 2024 - Inverno 2025", en: "September 2024 - Winter 2025" }
-seoDescription:
-  it: "Reel, teaser, sigle per gli highlights e grafiche realizzati da Amar Sidkir per i tornei di calcio TRELEAGUE a Trento."
-  en: "Explore the reels, teasers, highlights intros and graphics Amar Sidkir created for TRELEAGUE football tournaments in Trento."
 description: { it: "TRELEAGUE è stata un'organizzazione di eventi sportivi, in particolare di tornei calcistici, nata dalla passione per il calcio e dalla voglia di creare tornei di qualità qui a Trento.\n\nUnendomi a due miei amici, ho lavorato fuori e dentro il campo svolgendo in particolare la parte social e realizzando video e grafiche degli eventi.\n\nLa raccolta comprende alcuni dei reel, teaser, assets, post e altro prodotti durante l'anno di svolgimento.", en: "TRELEAGUE was a sports events organization focused on football tournaments, born from a passion for the game and a desire to create quality tournaments here in Trento.\n\nI joined two friends and worked both on and off the pitch, focusing on social media and creating videos and graphics for the events.\n\nThis collection includes some of the reels, teasers, assets, posts and other work produced over the course of the year." }
 skills:
   - { icon: devicon-plain:aftereffects, name: Adobe After Effects, href: https://www.adobe.com/products/aftereffects.html }

@@ -4,7 +4,7 @@ import { limitedAccess } from '../../../scripts/access-credentials.mjs';
 import { copy, pagePath, url, type Locale } from '../../i18n/utils';
 import type { Project } from '../../lib/media';
 import { socials } from '../../lib/profile';
-import { siteName } from '../../lib/site';
+import { formatPageTitle, siteName } from '../../lib/site';
 
 interface Props {
   locale: Locale;
@@ -16,7 +16,7 @@ interface Props {
 
 const { locale, title, description, missing, project } = Astro.props;
 const seo = copy[locale].seo;
-const pageTitle = `${title ?? seo.homeTitle} — ${siteName}`;
+const pageTitle = formatPageTitle(title ?? seo.homeTitle);
 const summary = description ?? seo.home;
 const path = pagePath(Astro.url.pathname);
 const base = Astro.site!;

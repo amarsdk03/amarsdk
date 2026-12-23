@@ -3,11 +3,13 @@ import type it from './it';
 export default {
   home: 'Home',
   seo: {
-    homeTitle: 'Amar Sidkir — Web development, graphic design and video',
-    home: 'Explore the portfolio of Amar Sidkir, a developer and digital designer based in Trento, featuring graphic design, video editing and motion design.',
-    about: 'Meet Amar Sidkir, a developer and digital designer based in Trento. Explore his experience, education and skills in web development, design and video production.',
-    projects: 'Explore Amar Sidkir’s work, from music videos for Blaki to graphics for 2thestreet and sports coverage for TRELEAGUE.',
-    contact: 'Contact Amar Sidkir on Instagram or by email to discuss a web development, graphic design or video project.',
+    homeTitle: 'Portfolio',
+    home: 'Official web portfolio of Amar Sidkir, developer and digital designer.',
+    about: 'About me, my experience, education, skills and personal social profiles.',
+    projects: 'See the projects I’ve worked on over the past few years.',
+    contact: 'Let’s work together: have a project in mind? Get in touch.',
+    missingTitle: 'Page not found!',
+    missing: '404 Error - Page not found',
     logo: 'Amar Sidkir’s AS monogram',
     cover: 'Project cover for',
   },

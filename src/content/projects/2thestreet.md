@@ -6,9 +6,6 @@ updatedAt: "2026-12-22"
 cover:
   light: ../../assets/projects/2thestreet/business_card_fronte.jpg
 period: { it: "2022 - 2024", en: "2022 - 2024" }
-seoDescription:
-  it: "Il reel promozionale, i biglietti da visita e il logo 2tskits realizzati da Amar Sidkir per 2thestreet, shop Instagram di magliette da calcio."
-  en: "A promotional reel, business cards and the 2tskits logo created by Amar Sidkir for 2thestreet, an Instagram shop selling football shirts."
 description: { it: "Serie di materiali per 2thestreet, shop Instagram di magliette di calcio. Il logo originale è stato fornito dal proprietario.", en: "A collection of materials for 2thestreet, an Instagram shop selling football shirts. The original logo was provided by the owner." }
 skills:
   - { icon: devicon-plain:photoshop, name: Adobe Photoshop, href: https://www.adobe.com/products/photoshop.html }

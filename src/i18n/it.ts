@@ -1,11 +1,13 @@
 export default {
   home: 'Home',
   seo: {
-    homeTitle: 'Amar Sidkir — Sviluppo web, grafica e video',
-    home: 'Il portfolio di Amar Sidkir, sviluppatore e designer digitale a Trento. Scopri i progetti di grafica, montaggio video e motion design.',
-    about: 'Conosci Amar Sidkir, sviluppatore e designer digitale a Trento. Esperienze, formazione e competenze nel web, nella grafica e nella produzione video.',
-    projects: 'Esplora i lavori di Amar Sidkir, dai video musicali per Blaki alle grafiche per 2thestreet e ai contenuti sportivi di TRELEAGUE.',
-    contact: 'Scrivi ad Amar Sidkir su Instagram o via email per parlare di un progetto di sviluppo web, grafica o produzione video.',
+    homeTitle: 'Portfolio',
+    home: 'Portfolio web ufficiale di Amar Sidkir, sviluppatore e designer digitale.',
+    about: 'Chi sono, esperienze, formazioni, skill e social personali.',
+    projects: 'Visualizza i progetti a cui ho lavorato negli ultimi anni.',
+    contact: 'Lavoriamo assieme: hai un progetto in mente? Contattami.',
+    missingTitle: 'Pagina non trovata!',
+    missing: 'Errore 404 - Page not found',
     logo: 'Monogramma AS di Amar Sidkir',
     cover: 'Copertina del progetto',
   },

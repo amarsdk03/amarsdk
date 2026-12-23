@@ -6,9 +6,6 @@ updatedAt: "2026-12-22"
 cover:
   light: ../../assets/projects/blaki/cover_kekieres.jpg
 period: { it: "Giugno 2025 - In corso", en: "June 2025 - Present" }
-seoDescription:
-  it: "Il videoclip di “Kekieres” e il lyric video di “504” per Blaki, con il montaggio di Amar Sidkir e le riprese dei fratelli Masina."
-  en: "Watch Blaki’s music video for “Kekieres” and lyric video for “504”, edited by Amar Sidkir with footage by the Masina brothers."
 description: { it: "Produzioni video fatte per Blaki, ossia il mio amico 'Jason', music producer e artist da ormai diversi anni. Le riprese sono fatte invece dai cari fratelli Masina, anch'essi ormai parte di questa sua carriera musicale.", en: "Video productions for Blaki, my friend 'Jason', who has been a music producer and artist for several years. The footage is shot by the Masina brothers, who have also become part of his musical journey." }
 skills:
   - { icon: devicon-plain:photoshop, name: Adobe Photoshop, href: https://www.adobe.com/products/photoshop.html }

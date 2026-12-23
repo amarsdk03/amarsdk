@@ -3,7 +3,7 @@ import { Eye, EyeOff } from '@lucide/astro';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?inline';
 import Logo from './ui/Logo.astro';
 import { copy, url, type Locale } from '../i18n/utils';
-import { siteName } from '../lib/site';
+import { formatPageTitle } from '../lib/site';
 
 interface Props {
   locale: Locale;
@@ -20,7 +20,7 @@ const font = `@font-face { font-family: Inter; src: url("${inter}") format("woff
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>{access.title} — {siteName}</title>
+    <title>{formatPageTitle(access.title)}</title>
     <style is:inline set:html={font}></style>
   </head>
   <body>

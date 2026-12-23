@@ -12,7 +12,7 @@ const { locale, page } = Astro.props;
 const t = copy[locale];
 ---
 
-<Layout {locale} title={t[page]} description={page === 'contact' ? t.seo.contact : t.missing}
+<Layout {locale} title={page === 'contact' ? t.contact : t.seo.missingTitle} description={t.seo[page]}
   missing={page === 'missing'} showFooterCta={page !== 'contact'}>
   <div class="wrap">
     <section class="section min-h-[60svh]">

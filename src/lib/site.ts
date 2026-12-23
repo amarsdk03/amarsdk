@@ -1,5 +1,6 @@
 export const brandWords = ['amar', 'sdk'] as const;
 export const siteName = brandWords.join('');
+export const formatPageTitle = (title: string) => `${title} - Amar S.`;
 
 const instagramUsername = 'amar_sdk_';
 export const personalInstagram = {
