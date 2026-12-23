@@ -10,6 +10,7 @@ import { copy, pagePath, type Locale } from '../i18n/utils';
 import type { Project } from '../lib/media';
 import { siteName } from '../lib/site';
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   locale: Locale;
@@ -71,6 +72,7 @@ const path = pagePath(Astro.url.pathname);
       } catch {}
     </script>
     <ClientRouter />
+    <Analytics />
   </head>
   <body id="top">
     <PageLoader label={t.loading} />
