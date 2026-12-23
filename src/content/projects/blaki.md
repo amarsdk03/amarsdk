@@ -2,7 +2,7 @@
 title: Blaki
 order: 2
 createdAt: "2026-12-20"
-updatedAt: "2026-12-22"
+updatedAt: "2026-12-23"
 cover:
   light: ../../assets/projects/blaki/cover_kekieres.jpg
 period: { it: "Giugno 2025 - In corso", en: "June 2025 - Present" }

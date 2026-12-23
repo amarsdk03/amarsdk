@@ -60,7 +60,7 @@ const latest = projects.map(({ data }) => data.updatedAt).sort().at(-1);
     </div>
     {latest && (
       <div class="updated">
-        <ProjectUpdated {locale} date={latest} monthOnly />
+        <ProjectUpdated {locale} date={latest} />
       </div>
     )}
   </div>

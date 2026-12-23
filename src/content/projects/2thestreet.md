@@ -2,7 +2,7 @@
 title: 2thestreet
 order: 3
 createdAt: "2026-12-20"
-updatedAt: "2026-12-22"
+updatedAt: "2026-12-23"
 cover:
   light: ../../assets/projects/2thestreet/business_card_fronte.jpg
 period: { it: "2022 - 2024", en: "2022 - 2024" }

@@ -3,7 +3,7 @@ works:
   - type: video
     order: 4
     createdAt: "2026-12-20"
-    updatedAt: "2026-12-22"
+    updatedAt: "2026-12-23"
     card: { id: drdonut, position: 12, preview: drdonut_edit }
     src: altro/drdonut_edit.mp4
     title: { it: "DrDonut", en: "DrDonut" }
@@ -25,7 +25,7 @@ works:
   - type: video
     order: 5
     createdAt: "2026-12-20"
-    updatedAt: "2026-12-22"
+    updatedAt: "2026-12-23"
     card: { id: alien, position: 7, preview: alien_edit }
     src: altro/alien_edit.mp4
     title: { it: "Alien", en: "Alien" }
@@ -49,7 +49,7 @@ works:
   - type: video
     order: 6
     createdAt: "2026-12-20"
-    updatedAt: "2026-12-22"
+    updatedAt: "2026-12-23"
     card: { id: goro-a-roma, position: 3, preview: vlog_goro_roma }
     src: altro/vlog_goro_roma.mp4
     title: { it: "Vlog a Roma - Goro", en: "Vlog in Rome - Goro" }

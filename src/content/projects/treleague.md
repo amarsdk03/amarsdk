@@ -2,7 +2,7 @@
 title: TRELEAGUE
 order: 1
 createdAt: "2026-12-20"
-updatedAt: "2026-12-22"
+updatedAt: "2026-12-23"
 cover:
   light: ../../assets/projects/treleague/banner_dark.png
   dark: ../../assets/projects/treleague/banner_light.png

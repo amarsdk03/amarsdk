@@ -65,7 +65,6 @@ export default {
   skills: 'Skill',
   references: 'Riferimenti',
   updatedOn: 'Ultima modifica il',
-  updated: 'Ultima modifica',
   gallery: 'Galleria',
   openImage: 'Apri immagine',
   playVideo: 'Riproduci video',
